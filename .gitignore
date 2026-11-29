@@ -1,0 +1,19 @@
+# build
+target/
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+.vercel
+
+# env / secrets
+.env
+.env.*
+!.env.example
+*.pem
+
+# local
+.DS_Store
+notes/
+scratch/
