@@ -1031,6 +1031,7 @@ dependencies = [
 name = "frisket"
 version = "0.1.0"
 dependencies = [
+ "sha2 0.10.9",
  "tari_template_lib",
  "tari_template_test_tooling",
 ]

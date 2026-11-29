@@ -233,16 +233,21 @@ mod frisket {
             id
         }
 
-        /// Client pays the full price into escrow. Refunds go to `client_account`.
-        pub fn fund(&mut self, id: u64, client_account: ComponentAddress, payment: Bucket) {
-            let caller = signer();
+        /// Pays the full price into escrow for `client`. Refunds go to `client_account`.
+        ///
+        /// No signer is required: wallets that pay from private (stealth) funds
+        /// submit this without a main signer. Anyone may pay on a client's
+        /// behalf; control of the commission goes to the named `client` key.
+        /// A quote addressed to a specific client only accepts that key; an
+        /// open slot is taken by the first payment.
+        pub fn fund(&mut self, id: u64, client: RistrettoPublicKeyBytes, client_account: ComponentAddress, payment: Bucket) {
             let resource = self.resource;
             let now = now();
             let c = self.get_mut(id);
             assert!(c.status == Status::Quoted, "commission is not awaiting payment");
             match c.client {
-                Some(client) => assert!(client == caller, "this quote is for another client"),
-                None => c.client = Some(caller),
+                Some(quoted) => assert!(quoted == client, "this quote is for another client"),
+                None => c.client = Some(client),
             }
             assert!(payment.resource_address() == resource, "wrong payment token");
             assert!(payment.amount() == c.price, "payment must equal the quoted price");
@@ -271,14 +276,12 @@ mod frisket {
         /// Client approves the sketch, or anyone does once the review window has passed.
         /// Releases the sketch share to the artist.
         pub fn approve_sketch(&mut self, id: u64) {
-            let caller = signer();
             let now = now();
             let c = self.get(id);
             assert!(c.status == Status::SketchSubmitted, "no sketch awaiting approval");
-            assert!(
-                Some(caller) == c.client || now >= c.submitted_at + c.review_epochs,
-                "only the client can approve before the review window ends"
-            );
+            if now < c.submitted_at + c.review_epochs {
+                assert!(c.client == Some(signer()), "only the client can approve before the review window ends");
+            }
             let share = c.price * c.sketch_bps as u64 / BPS;
             self.pay_artist(id, share);
             self.get_mut(id).status = Status::SketchApproved;

@@ -125,7 +125,7 @@ impl Env {
             .transaction()
             .call_method(who.account, "withdraw", args![TARI_TOKEN, Amount::from(amount)])
             .put_last_instruction_output_on_workspace("pay")
-            .call_method(self.desk, "fund", args![id, who.account, Workspace("pay")])
+            .call_method(self.desk, "fund", args![id, who.pk, who.account, Workspace("pay")])
             .build_and_seal(&who.key)
     }
 
@@ -298,12 +298,31 @@ fn only_the_artist_quotes_and_submits() {
 }
 
 #[test]
-fn a_targeted_quote_rejects_other_payers_and_wrong_amounts() {
+fn a_targeted_quote_rejects_other_clients_and_wrong_amounts() {
     let mut env = setup();
     let id = env.quote(Some(env.client.pk), PRICE, 0, 100, 10, 0);
     env.fund_fails(Stranger, id, PRICE, "another client");
     env.fund_fails(Client, id, PRICE - 1, "must equal");
     env.fund(Client, id, PRICE);
+}
+
+#[test]
+fn anyone_may_pay_for_a_named_client_who_keeps_control() {
+    let mut env = setup();
+    let id = env.quote(Some(env.client.pk), PRICE, 0, 100, 10, 0);
+    // A friend pays the client's quote; the commission stays under the client's key.
+    let tx = env
+        .test
+        .transaction()
+        .call_method(env.stranger.account, "withdraw", args![TARI_TOKEN, Amount::from(PRICE)])
+        .put_last_instruction_output_on_workspace("pay")
+        .call_method(env.desk, "fund", args![id, env.client.pk, env.client.account, Workspace("pay")])
+        .build_and_seal(&env.stranger.key);
+    let proof = env.stranger.proof.clone();
+    env.test.execute_expect_success(tx, vec![proof]);
+    env.ok(Artist, "submit_final", args![id, h(3), h(4), key_hash()]);
+    env.fails(Stranger, "accept", args![id], "only the client");
+    env.ok(Client, "accept", args![id]);
 }
 
 #[test]
