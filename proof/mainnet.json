@@ -1,0 +1,89 @@
+{
+  "network": "mainnet",
+  "indexer": "https://indexer-a.ootle.tari.com",
+  "explorer": "https://explorer.tari.mw",
+  "template": {
+    "address": "template_70b6ed6e648bfbbf3aa562341cef9693bec9c36493fa8cf1d9b1ec15e4a23415",
+    "publishTx": "87dba0401c39449f29bafd4c578e0844003bc9f33511fbdbcd21b028eaf501cc",
+    "publishFeeMicroTari": 1337709,
+    "wasmBytes": 159996,
+    "at": "2026-11-30T12:03:21.020Z"
+  },
+  "sandboxDesks": [
+    "component_7a3b6bc0095e3e61a5170689225361e9df9deef5c8860c1287525177ec19a3f0",
+    "component_e1d1152d280973de5c7e09e7ae560f0be99b63883de266d8dc3c74807f13d001",
+    "component_a09d0c10e118143aa3e7e2ad78d19bac0fee42c53b6fa98409afb9a6f24c1af5"
+  ],
+  "firstCommission": {
+    "desk": "component_7a3b6bc0095e3e61a5170689225361e9df9deef5c8860c1287525177ec19a3f0",
+    "id": 0,
+    "at": "2026-11-30T12:13:11.063Z",
+    "transactions": [
+      {
+        "method": "quote",
+        "signer": "artist",
+        "outcome": "Commit",
+        "fee": "3317",
+        "txId": "2d487762c0ad47510e05fa8c14202fb280feca5e39ed4fb994b6b5ffbbb2c5b6",
+        "explorer": "https://explorer.tari.mw/tx/2d487762c0ad47510e05fa8c14202fb280feca5e39ed4fb994b6b5ffbbb2c5b6"
+      },
+      {
+        "method": "fund",
+        "signer": "client",
+        "outcome": "Commit",
+        "fee": "3903",
+        "txId": "54dd82f56c73bd24d0c509f26775cf0c3912c622141d69c673ca6082a55936ef",
+        "explorer": "https://explorer.tari.mw/tx/54dd82f56c73bd24d0c509f26775cf0c3912c622141d69c673ca6082a55936ef"
+      },
+      {
+        "method": "submit_sketch",
+        "signer": "artist",
+        "outcome": "Commit",
+        "fee": "3043",
+        "txId": "2ac08e5efda79ea1656fcc4bd6db2162b792fa27b04d24c278b8f166a059bc2b",
+        "explorer": "https://explorer.tari.mw/tx/2ac08e5efda79ea1656fcc4bd6db2162b792fa27b04d24c278b8f166a059bc2b"
+      },
+      {
+        "method": "approve_sketch",
+        "signer": "client",
+        "outcome": "Commit",
+        "fee": "4739",
+        "txId": "f1f2e9e764b240cc18b18d3e92e54ab63a7e5137616d44e3e36e13206248d603",
+        "explorer": "https://explorer.tari.mw/tx/f1f2e9e764b240cc18b18d3e92e54ab63a7e5137616d44e3e36e13206248d603"
+      },
+      {
+        "method": "submit_final",
+        "signer": "artist",
+        "outcome": "Commit",
+        "fee": "3267",
+        "txId": "973a71145ac5c89a466c86d1b831b3f8a8a37aac9b8e0fb74b4eb3faa094665c",
+        "explorer": "https://explorer.tari.mw/tx/973a71145ac5c89a466c86d1b831b3f8a8a37aac9b8e0fb74b4eb3faa094665c"
+      },
+      {
+        "method": "accept",
+        "signer": "client",
+        "outcome": "Commit",
+        "fee": "3137",
+        "txId": "9702e56db3855d3dc22211afb210d83e111cc88dab2814d63de6faf52e4ef5c3",
+        "explorer": "https://explorer.tari.mw/tx/9702e56db3855d3dc22211afb210d83e111cc88dab2814d63de6faf52e4ef5c3"
+      },
+      {
+        "method": "wrong_key",
+        "signer": "artist",
+        "outcome": "FeeIntentCommit",
+        "reason": "key does not match the committed hash",
+        "fee": "2125",
+        "txId": "25d840fbf9d1ea77086b4c9b997efa093bfebff7e91a1412d7d059448b2952e9",
+        "explorer": "https://explorer.tari.mw/tx/25d840fbf9d1ea77086b4c9b997efa093bfebff7e91a1412d7d059448b2952e9"
+      },
+      {
+        "method": "claim",
+        "signer": "artist",
+        "outcome": "Commit",
+        "fee": "4334",
+        "txId": "07c35252a9b431b37e17000df75bcb216f1382e15ef4d94a9626ad8b1a9fb0f7",
+        "explorer": "https://explorer.tari.mw/tx/07c35252a9b431b37e17000df75bcb216f1382e15ef4d94a9626ad8b1a9fb0f7"
+      }
+    ]
+  }
+}
