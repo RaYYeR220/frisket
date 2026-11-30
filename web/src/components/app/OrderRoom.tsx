@@ -13,7 +13,7 @@ import { fromHex, openFile, openPreview, readSecretFromHash, sealedUrl, sha256, 
 import { epochsToWords, pct, short, shortAddr, STATUS_LABEL, tari } from "@/lib/format";
 import { ActionFailure, LastTx, Receipts, Timeline, WalletStrip } from "./parts";
 import { canRefund, FRISKET_ARBITER, inReview, readDesk, refundAfter, relEpoch, reviewEnds, share, sniff, T } from "./lib";
-import { NO_SECRETS, orderKey, putOrder, useStored, type OrderSecrets } from "./store";
+import { NO_SECRETS, getOrder, orderKey, putOrder, useStored, type OrderSecrets } from "./store";
 import { useAsyncValue } from "./useAsyncValue";
 import { phaseNote, useChainActions, useWallet } from "./useSapient";
 import "./app.css";
@@ -76,13 +76,18 @@ export function OrderRoom({ desk: deskAddr, id }: { desk: string; id: number }) 
   const secrets = useStored<OrderSecrets>(orderKey(deskAddr, id), NO_SECRETS);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [wipe, setWipe] = useState(false);
+  const [linkMismatch, setLinkMismatch] = useState(false);
   const lastStatus = useRef<string | null>(null);
 
   // The secret arrives in the #fragment of the order link; keep it so the room works without it next time.
   useEffect(() => {
+    // A secret already kept in this browser (for example the artist's own) is never replaced by a
+    // link: a different one would only make the deliveries unreadable.
     const s = readSecretFromHash();
     const b = new URLSearchParams(window.location.hash.slice(1)).get("b");
-    if (s) putOrder(deskAddr, id, { shared: toHex(s), ...(b ? { brief: b } : {}) });
+    const kept = getOrder(deskAddr, id);
+    if (s && !kept.shared) putOrder(deskAddr, id, { shared: toHex(s), ...(b ? { brief: b } : {}) });
+    else if (s && kept.shared !== toHex(s)) setLinkMismatch(true);
   }, [deskAddr, id]);
 
   /** Applies a fresh read. The final wipes in only when this page watched the claim land. */
@@ -416,6 +421,11 @@ export function OrderRoom({ desk: deskAddr, id }: { desk: string; id: number }) 
               <h2 className="role" id="art-h">
                 Your commission
                 <span className="order">{shared ? "Deliveries open in this browser only." : "The order link is needed to see deliveries."}</span>
+                {linkMismatch ? (
+                  <span className="order" role="alert">
+                    This link carries a different secret from the one kept in this browser, so the kept one is used.
+                  </span>
+                ) : null}
               </h2>
               <StateChip state={STATUS_LABEL[c.status]} tone={fin ? "fin" : c.status === "Quoted" ? "idle" : "live"} />
             </div>

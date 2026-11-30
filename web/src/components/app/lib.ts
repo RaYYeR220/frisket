@@ -84,7 +84,8 @@ export function sniff(b: Uint8Array): { mime: string; ext: string; image: boolea
   if (ascii(0, 4) === "GIF8") return { mime: "image/gif", ext: "gif", image: true };
   if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP") return { mime: "image/webp", ext: "webp", image: true };
   if (ascii(4, 12) === "ftypavif") return { mime: "image/avif", ext: "avif", image: true };
-  if (ascii(0, 5) === "<?xml" || ascii(0, 4) === "<svg") return { mime: "image/svg+xml", ext: "svg", image: true };
+  // SVG can carry script: never render it inline or serve it from our origin; offer it as a download only.
+  if (ascii(0, 5) === "<?xml" || ascii(0, 4) === "<svg") return { mime: "application/octet-stream", ext: "svg", image: false };
   if (ascii(0, 4) === "%PDF") return { mime: "application/pdf", ext: "pdf", image: false };
   if (ascii(0, 4) === "8BPS") return { mime: "image/vnd.adobe.photoshop", ext: "psd", image: false };
   if (h(4) === "504b0304") return { mime: "application/zip", ext: "zip", image: false };
