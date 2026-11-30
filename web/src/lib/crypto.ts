@@ -70,3 +70,26 @@ export async function prepareFinal(plain: ArrayBuffer, preview: ArrayBuffer, sha
     previewHash: await sha256(preview),
   };
 }
+
+// ---- Previews and sketches: sealed with the shared secret alone (no key half), so the client can
+// open them as soon as they are delivered, while outsiders holding the URL cannot.
+export async function sealPreview(plain: ArrayBuffer, shared: Uint8Array, info: string): Promise<Uint8Array> {
+  return sealFile(plain, new Uint8Array(0), shared, `${info}/preview`);
+}
+
+export async function openPreview(sealed: Uint8Array, shared: Uint8Array, info: string): Promise<ArrayBuffer> {
+  return openFile(sealed, new Uint8Array(0), shared, `${info}/preview`);
+}
+
+/** Sealed files are content-addressed by the hash the chain already holds. */
+export const BLOB_BASE = process.env.NEXT_PUBLIC_BLOB_BASE ?? "https://thghvps4m1yokizr.public.blob.vercel-storage.com";
+export function sealedUrl(desk: string, id: number, sha256hex: string): string {
+  return `${BLOB_BASE}/sealed/${desk.slice(10, 26)}/${id}/${sha256hex}.bin`;
+}
+
+/** The order link carries the shared secret in its #fragment, which browsers never send to a server. */
+export function readSecretFromHash(): Uint8Array | null {
+  if (typeof window === "undefined") return null;
+  const m = window.location.hash.match(/s=([0-9a-f]{64})/);
+  return m ? fromHex(m[1]) : null;
+}
