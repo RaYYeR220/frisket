@@ -86,7 +86,7 @@ export async function start(): Promise<SandboxRun> {
     price: PRICE,
     sketchBps: 3000,
     deliverWithin: 72, // ~1 day of mainnet epochs
-    reviewEpochs: 0, // the demo client reviews instantly; real desks use days
+    reviewEpochs: 3, // ~1 hour on mainnet, so revisions work in the demo; real desks use days
     revisions: 1,
     brief: sha(`Bust, flat colour · demo ${id} · ${Date.now()}`),
   });
