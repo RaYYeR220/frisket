@@ -34,6 +34,12 @@ export function allow(key: string, max: number, windowMs: number): boolean {
   return true;
 }
 
+/** Client IP from the header Vercel's edge sets (clients can't forge it); otherwise the right-most
+ *  X-Forwarded-For entry, which is the one our own proxy appended. */
 export function clientIp(req: Request): string {
-  return req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "local";
+  const vercel = req.headers.get("x-vercel-forwarded-for");
+  if (vercel) return vercel.split(",")[0].trim();
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) return xff.split(",").pop()!.trim();
+  return "local";
 }

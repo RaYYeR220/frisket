@@ -27,6 +27,7 @@ export function rateLimit(ip: string) {
 
 export function stepLimit(ip: string) {
   if (!allow(`step:${ip}`, 90, 3_600_000)) throw new SandboxError("Too many demo transactions from your address this hour.", 429);
+  if (!allow("step:all", 1200, 3_600_000)) throw new SandboxError("The sandbox is busy. Try again in a few minutes.", 429);
 }
 
 // Which actions make sense in which on-chain state. Checked before anything is signed, so a
