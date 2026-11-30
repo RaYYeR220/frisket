@@ -4,7 +4,7 @@
 
 A card payment or a PayPal "goods and services" payment can be pulled back for up to **180 days** after the art was delivered. A settled Frisket commission can't: the final file unmasks for the client in the same transaction that pays the artist, on [Tari Ootle](https://ootle.tari.com) mainnet.
 
-- **Live demo, no wallet needed:** `/try` plays a whole commission on mainnet. You act as client and artist at once; every button is a real transaction, and the wrong-key attempt is refused by the chain.
+- **Live:** https://frisket.vercel.app · **demo, no wallet needed:** [frisket.vercel.app/try](https://frisket.vercel.app/try) plays a whole commission on mainnet. You act as client and artist at once; every button is a real transaction, and the wrong-key attempt is refused by the chain.
 - **Contract:** `FrisketDesk`, published on mainnet as [`template_70b6ed6e…a23415`](https://explorer.tari.mw/template/70b6ed6e648bfbbf3aa562341cef9693bec9c36493fa8cf1d9b1ec15e4a23415) ([publish tx](https://explorer.tari.mw/tx/87dba0401c39449f29bafd4c578e0844003bc9f33511fbdbcd21b028eaf501cc)).
 - **Check it yourself in ten seconds:** `cd web && pnpm i && pnpm verify` reads the desks straight from the public indexer and checks every completed commission (no keys needed).
 
