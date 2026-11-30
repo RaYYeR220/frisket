@@ -2,6 +2,8 @@
 
 **Commissions that can't be charged back — and can't be ghosted.**
 
+![A full commission played on mainnet in Try both sides: pay, sketch, masked final, a wrong key refused by the chain, then the claim that pays the artist and unmasks the art](docs/try.gif)
+
 A card payment or a PayPal "goods and services" payment can be pulled back for up to **180 days** after the art was delivered. A settled Frisket commission can't: the final file unmasks for the client in the same transaction that pays the artist, on [Tari Ootle](https://ootle.tari.com) mainnet.
 
 - **Live:** https://frisket.vercel.app · **demo, no wallet needed:** [frisket.vercel.app/try](https://frisket.vercel.app/try) plays a whole commission on mainnet. You act as client and artist at once; every button is a real transaction, and the wrong-key attempt is refused by the chain.
