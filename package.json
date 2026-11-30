@@ -1,0 +1,11 @@
+{
+  "name": "frisket",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm --filter web dev",
+    "build": "pnpm --filter @frisket/sdk build && pnpm --filter web build",
+    "test:template": "sh scripts/test-template.sh",
+    "test:sdk": "pnpm --filter @frisket/sdk test"
+  }
+}
