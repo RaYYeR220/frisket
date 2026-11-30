@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { rateLimit, SandboxError, start } from "@/server/sandbox";
+import { clientIp } from "@/server/guard";
 
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
   try {
-    rateLimit(req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local");
+    rateLimit(clientIp(req));
     return NextResponse.json(await start());
   } catch (e) {
     const status = e instanceof SandboxError ? e.status : 500;

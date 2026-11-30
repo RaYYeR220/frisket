@@ -2,10 +2,11 @@
 // demo client, with fees sponsored by the ops wallet. State lives on chain; nothing is stored here.
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import type { CommissionView, SandboxAction, SandboxRun, SandboxStepRequest, SandboxStepResponse, TxView } from "@/lib/api-types";
+import type { CommissionView, SandboxAction, SandboxRun, SandboxStepRequest, SandboxStepResponse, Status, TxView } from "@/lib/api-types";
 import { fundCheck, transferTari, TARI } from "./chain";
 import { call, fund, readDesk, txView, type CallCtx } from "./desk";
 import { chain, ops, slot, slotCount, slotForDesk, type Slot } from "./wallets";
+import { allow, signRun, verifyRun } from "./guard";
 
 export const PRICE = 100_000n; // 0.1 TARI
 const FLOAT_MIN = 500_000n; // top the demo client up below 0.5 TARI
@@ -18,15 +19,29 @@ export class SandboxError extends Error {
   }
 }
 
-// Best-effort per-instance rate limit: 8 runs per IP per hour.
-const runsByIp = new Map<string, number[]>();
+// Best-effort per-instance rate limits.
 export function rateLimit(ip: string) {
-  const now = Date.now();
-  const recent = (runsByIp.get(ip) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= 8) throw new SandboxError("You have started 8 demo commissions in the last hour. Try again a little later.", 429);
-  recent.push(now);
-  runsByIp.set(ip, recent);
+  if (!allow(`start:${ip}`, 8, 3_600_000)) throw new SandboxError("You have started 8 demo commissions in the last hour. Try again a little later.", 429);
+  if (!allow("start:all", 120, 3_600_000)) throw new SandboxError("The sandbox is busy. Try again in a few minutes.", 429);
 }
+
+export function stepLimit(ip: string) {
+  if (!allow(`step:${ip}`, 90, 3_600_000)) throw new SandboxError("Too many demo transactions from your address this hour.", 429);
+}
+
+// Which actions make sense in which on-chain state. Checked before anything is signed, so a
+// replayed or out-of-order request costs nothing.
+const ALLOWED: Record<SandboxAction, Status[]> = {
+  fund: ["Quoted"],
+  submit_sketch: ["Funded"],
+  approve_sketch: ["SketchSubmitted"],
+  request_revision: ["SketchSubmitted", "FinalSubmitted"],
+  submit_final: ["SketchApproved"],
+  accept: ["FinalSubmitted"],
+  wrong_key: ["Accepted"],
+  claim: ["Accepted"],
+};
+const wrongKeyTried = new Set<string>();
 
 let nextSlot = Math.floor(Math.random() * 1000);
 function pickSlot(): Slot {
@@ -79,6 +94,7 @@ export async function start(): Promise<SandboxRun> {
 
   return {
     runId: `${s.index}-${id}`,
+    token: signRun(s.desk, id),
     desk: s.desk,
     commissionId: id,
     price: String(PRICE),
@@ -113,6 +129,7 @@ export async function step(req: SandboxStepRequest): Promise<SandboxStepResponse
   if (!s) throw new SandboxError("Unknown demo desk.", 404);
   const id = Number(req.commissionId);
   if (!Number.isInteger(id) || id < 0) throw new SandboxError("Bad commission id.");
+  if (!verifyRun(s.desk, id, req.token)) throw new SandboxError("This demo run is not yours, or it has expired. Start a new one.", 403);
   const provider = await chain();
   const ctx = ctxFor(s, provider);
   const current = await commission(s, id);
@@ -120,6 +137,13 @@ export async function step(req: SandboxStepRequest): Promise<SandboxStepResponse
 
   const signer = SIGNER[req.action];
   if (!signer) throw new SandboxError("Unknown action.");
+  if (!ALLOWED[req.action].includes(current.status))
+    throw new SandboxError(`"${req.action}" doesn't apply while the commission is ${current.status}.`, 409);
+  if (req.action === "wrong_key") {
+    const k = `${s.desk}:${id}`;
+    if (wrongKeyTried.has(k)) throw new SandboxError("The wrong-key attempt was already made for this run.", 409);
+    wrongKeyTried.add(k);
+  }
   let out;
   switch (req.action) {
     case "fund":

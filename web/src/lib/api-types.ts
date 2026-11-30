@@ -97,6 +97,7 @@ export type SandboxAction =
 
 export interface SandboxRun {
   runId: string;
+  token: string; // signed run token: send it back with every step and upload
   desk: string;
   commissionId: number;
   price: string; // µT, e.g. "100000"
@@ -111,6 +112,7 @@ export interface SandboxStartResponse extends SandboxRun {}
 
 export interface SandboxStepRequest {
   runId: string;
+  token: string;
   desk: string;
   commissionId: number;
   action: SandboxAction;
