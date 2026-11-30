@@ -8,7 +8,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ address
   try {
     const desk = await readDesk(await chain(), address);
     if (!desk) return NextResponse.json({ error: "desk not found" }, { status: 404 });
-    return NextResponse.json(desk, { headers: { "cache-control": "no-store" } });
+    return NextResponse.json(desk, { headers: { "cache-control": "no-store", "access-control-allow-origin": "*" } });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 502 });
   }
